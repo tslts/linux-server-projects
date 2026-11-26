@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+
+<html lang="fi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b1020">
+    <title>My Linux Server — Week 5</title>
+    <link rel="stylesheet" href="/shared/style.css">
+    <script src="/viikko5/static/app.js" defer></script>
+</head>
+
+<body>
+    <header>
+        <h1>My Linux Server</h1>
+        <p>Building, configuring and understanding my own server.</p>
+
+    <div class="week-row">
+        <span class="week">WEEK 05 · FLASK, OLLAMA &amp; MARIADB</span>
+
+        <nav class="week-nav" aria-label="Week navigation">
+            <label for="week-select">Select week:</label>
+            <select id="week-select"
+                    onchange="if (this.value) window.location.href = this.value;">
+                <option value="/">Week 1</option>
+                <option value="/viikko2">Week 2</option>
+                <option value="/viikko3">Week 3</option>
+                <option value="/viikko4">Week 4</option>
+                <option value="/viikko5/" selected>Week 5</option>
+            </select>
+        </nav>
+    </div>
+</header>
+
+<section>
+    <h2><span>01 /</span> Local AI assistant</h2>
+    <p>
+        This chat application uses Flask and Gunicorn.
+        Ollama runs a language model locally on the server,
+        while MariaDB stores conversation history.
+    </p>
+
+    <div class="status-row">
+        <span class="status">LOCAL MODEL</span>
+        <span class="status">MARIADB</span>
+        <span class="status">FLASK API</span>
+    </div>
+</section>
+
+<section>
+    <h2><span>02 /</span> Chat</h2>
+    <p>
+        Send a message to the local language model.
+        Your messages and completed responses are stored in the database.
+    </p>
+
+    <div id="messages" class="chat-messages"
+         aria-label="Conversation" aria-live="polite">
+        <p class="welcome">
+            Hey! I'm local AI-assistant.
+        </p>
+    </div>
+
+    <form id="chat-form" class="chat-form">
+        <label for="message">Your message</label>
+        <textarea id="message"
+                  name="message"
+                  rows="3"
+                  maxlength="8000"
+                  placeholder="Write your message..."
+                  required></textarea>
+
+        <div class="chat-form-footer">
+            <span id="status" role="status">Ready</span>
+            <button id="send" type="submit">Send message</button>
+        </div>
+    </form>
+
+    <button id="new-chat" type="button" class="chat-secondary">
+        Start a new conversation
+    </button>
+</section>
+
+<section>
+    <h2><span>03 /</span> Application architecture</h2>
+    <ul>
+        <li><strong>Nginx:</strong> public HTTP entry point.</li>
+        <li><strong>Gunicorn and Flask:</strong> application and API.</li>
+        <li><strong>Ollama:</strong> local language model inference.</li>
+        <li><strong>MariaDB:</strong> persistent conversation storage.</li>
+    </ul>
+    <p class="note">
+        The Ollama API and application backend are accessible only through the server's local interfaces.
+    </p>
+</section>
+
+<footer>
+    Linux Server Project · Week 5
+</footer>
+
+</body>
+</html>

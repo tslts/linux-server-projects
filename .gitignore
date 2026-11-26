@@ -1,6 +1,23 @@
-.env
+# Python
 __pycache__/
-*.pyc
-.venv/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
 venv/
-src/source.txt
+.venv/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.secret
+
+# Local editor and OS files
+.DS_Store
+.idea/
+.vscode/
