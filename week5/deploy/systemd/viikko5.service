@@ -1,0 +1,16 @@
+[Unit]
+Description=Flask Viikko5 LLM Chat
+After=network.target mariadb.service ollama.service
+
+[Service]
+Type=simple
+User=almalinux
+Group=almalinux
+WorkingDirectory=/var/www/production/viikko5
+EnvironmentFile=/etc/chatapp.env
+ExecStart=/var/www/production/viikko5/.venv/bin/gunicorn --workers 2 --bind 127.0.0.1:8105 --timeout 200 app:app
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
