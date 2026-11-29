@@ -98,7 +98,6 @@ A Flask application deployed behind Nginx and served using Gunicorn. The project
 Shared CSS resources are stored in the `shared/` directory.
 
 - `shared/style.css`
-- `shared/static/styles.css`
 
 ## Technologies
 
