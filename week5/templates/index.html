@@ -92,7 +92,211 @@
         The Ollama API and application backend are accessible only through the server's local interfaces.
     </p>
 </section>
+<section id="deployment-report">
+    <h2>Week 5: CI/CD Pipeline and Automated Deployment</h2>
 
+    <p>
+        This project implements a continuous integration and continuous
+        deployment pipeline for a Flask-based LLM chat application.
+        The goal is to automate testing, deploy verified changes to the
+        production server, and verify that the expected application
+        version is running.
+    </p>
+
+    <h3>1. Application architecture</h3>
+
+    <ul>
+        <li><strong>Flask:</strong> application backend and health endpoint.</li>
+        <li><strong>Gunicorn:</strong> production WSGI server.</li>
+        <li><strong>Nginx:</strong> reverse proxy for the application.</li>
+        <li><strong>MariaDB:</strong> persistent conversation storage.</li>
+        <li><strong>Ollama:</strong> local LLM inference service.</li>
+        <li><strong>systemd:</strong> application service management.</li>
+        <li><strong>GitHub Actions:</strong> automated testing and deployment.</li>
+    </ul>
+
+    <p>
+        Nginx forwards requests under /viikko5/ to Gunicorn on
+        127.0.0.1:8105. The application backend and Ollama API use
+        local interfaces rather than being directly exposed to the internet.
+    </p>
+
+    <h3>2. Continuous integration</h3>
+
+    <p>
+        The workflow in .github/workflows/ci-cd.yml runs on pushes
+        and pull requests targeting the main branch. It installs the
+        Python dependencies, runs Ruff, and executes the automated tests.
+    </p>
+
+    <pre><code>python -m pip install -r requirements-dev.txt
+ruff check app.py db.py tests/
+PYTHONPATH=. pytest -q</code></pre>
+
+    <p>
+        The tests use mocks for external services, including the
+        database and Ollama, so they can run without connecting to
+        production services. The PYTHONPATH setting allows pytest
+        to import the application module from the project directory.
+    </p>
+
+    <p>
+        Deployment runs only after the test job succeeds and only for
+        pushes to main. A failed test therefore prevents deployment.
+    </p>
+
+    <h3>3. Automated deployment</h3>
+
+    <p>
+        GitHub Actions checks out the repository, prepares an SSH
+        connection, uploads the Week 5 application as a versioned
+        release, and invokes the server-side deployment script.
+        The script is located at /usr/local/sbin/deploy-viikko5.
+    </p>
+
+    <p>The deployment process:</p>
+
+    <ol>
+        <li>Validates the Git commit SHA and required release files.</li>
+        <li>Compares uploaded systemd and Nginx configurations with approved copies.</li>
+        <li>Creates a backup of the current application and configuration.</li>
+        <li>Copies the new application files into the production directory.</li>
+        <li>Updates the systemd and Nginx configuration files.</li>
+        <li>Injects the deployed commit SHA into the application environment.</li>
+        <li>Installs the required Python dependencies.</li>
+        <li>Runs nginx -t before reloading Nginx.</li>
+        <li>Reloads systemd and restarts only the viikko5 service.</li>
+        <li>Checks the health endpoint for the expected commit SHA.</li>
+    </ol>
+
+    <h3>4. Health endpoint and version verification</h3>
+
+    <p>
+        The endpoint /viikko5/health returns the application status
+        and the Git commit SHA supplied by the deployment process.
+        The SHA is injected through the COMMIT_SHA environment variable
+        instead of being hard-coded in the application source.
+    </p>
+
+    <pre><code>curl -sS http://127.0.0.1/viikko5/health</code></pre>
+
+    <p>An example successful response:</p>
+
+    <pre><code>{
+  "commit": "e9c448f09a91d4f929761fe5dde4fc0b216aae72",
+  "status": "ok"
+}</code></pre>
+
+    <p>
+        The endpoint returned the expected commit SHA after deployment,
+        confirming that the published version was responding through Nginx.
+    </p>
+
+    <h3>5. Security measures</h3>
+
+    <ul>
+        <li>
+            The application runs under a dedicated non-login Linux user
+            named viikko5.
+        </li>
+        <li>
+            Application secrets are stored outside the Git repository
+            in /etc/chatapp.env with restricted file permissions.
+        </li>
+        <li>
+            The deployment SSH key is separate from the administrator's
+            personal SSH key.
+        </li>
+        <li>
+            SSH password authentication is disabled and the server host
+            key is verified using known_hosts.
+        </li>
+        <li>
+            The deploy account has narrowly scoped sudo permission for
+            the root-owned deployment script.
+        </li>
+        <li>
+            Approved systemd and Nginx configuration copies are stored
+            under /etc/viikko5-deploy and compared before installation.
+        </li>
+        <li>
+            SELinux remains enforcing, and file permissions and access
+            control lists allow the service to read the application files.
+        </li>
+    </ul>
+
+    <p>
+        GitHub-hosted runner IP addresses can change. Restricting SSH
+        access to a fixed runner IP range is therefore not a reliable
+        default for this setup. Public SSH access relies on key-based
+        authentication and server host-key verification. A self-hosted
+        runner or VPN could provide an additional network access boundary.
+    </p>
+
+    <h3>6. Backup and recovery</h3>
+
+    <p>
+        Before changing the production installation, the deployment
+        script creates a backup of the application and configuration.
+        If a deployment command or health check fails, the script
+        attempts to restore the previous files, restart the previous
+        application version, and validate the Nginx configuration.
+    </p>
+
+    <p>
+        The rollback mechanism should also be tested with a controlled
+        failure before it is considered fully verified. A failed
+        rollback must be investigated manually.
+    </p>
+
+    <h3>7. Useful maintenance commands</h3>
+
+    <pre><code># check repository status
+git status
+
+# review changes
+git diff --check
+git diff
+
+# run tests and lint
+cd week5
+PYTHONPATH=. pytest -q
+ruff check app.py db.py tests/
+
+# validate the deployment script syntax
+sudo bash -n /usr/local/sbin/deploy-viikko5
+
+# validate the nginx configuration
+sudo nginx -t
+
+# inspect the application service
+sudo systemctl status viikko5
+
+# inspect the deployed application version
+curl -sS http://127.0.0.1/viikko5/health
+
+# commit and publish a change
+git add templates/index.html
+git commit -m "Update page content"
+git push origin main</code></pre>
+
+    <h3>8. Results</h3>
+
+    <p>
+        The automated workflow completed successfully. The health endpoint
+        returned status ok and the expected commit SHA. The application
+        remained accessible through Nginx, and the footer was updated
+        with a link to the GitHub repository.
+    </p>
+
+    <p>
+        The project demonstrates automated testing, gated deployment,
+        version identification, service management, and several
+        security controls. Further validation should include a controlled
+        rollback test and a final review of database privileges and
+        deployment access restrictions.
+    </p>
+</section>
 <footer>
    <p>&copy;  © TVT26KMO Linux Server Project</p>
 
