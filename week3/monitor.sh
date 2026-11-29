@@ -35,7 +35,7 @@ cat > "$TEMP_FILE" <<EOF
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Week 3 - Server Status Monitoring</title>
-    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/shared/style.css">
 </head>
 <body>
 <header>
