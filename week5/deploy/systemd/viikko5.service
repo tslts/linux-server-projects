@@ -9,7 +9,7 @@ Group=viikko5
 WorkingDirectory=/var/www/production/viikko5
 EnvironmentFile=/etc/chatapp.env
 EnvironmentFile=/etc/viikko5-deploy.env
-ExecStart=/var/www/production/viikko5/.venv/bin/gunicorn --workers 2 --bind 127.0.0.1:8105 --timeout 200 app:app
+ExecStart=/var/www/production/viikko5/.venv-next/bin/gunicorn --workers 2 --bind 127.0.0.1:8105 --timeout 200 app:app
 Restart=on-failure
 RestartSec=5
 
