@@ -124,9 +124,7 @@ linux-server-projects/
 ├── .github/
 │   └── workflows/
 │       └── ci-cd.yml
-├── shared/
-│   ├── static/
-│   │   └── styles.css
+├── shared/         
 │   └── style.css
 ├── week2/
 │   ├── app.py
