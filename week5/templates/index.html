@@ -93,7 +93,7 @@
     </p>
 </section>
 <section id="deployment-report">
-    <h2>Week 5: CI/CD Pipeline and Automated Deployment</h2>
+    <h2>Assignment: CI/CD Pipeline and Automated Deployment</h2>
 
     <p>
         This project implements a continuous integration and continuous
@@ -297,6 +297,65 @@ git push origin main</code></pre>
         deployment access restrictions.
     </p>
 </section>
+
+<section id="ollama-chat-api">
+    <h2>Assignment: Ollama Chat API</h2>
+
+    <p>
+        This project implements a Flask-based LLM chat application using
+        a locally hosted Ollama model and MariaDB for persistent conversation
+        storage. The goal is to build a secure, independently managed
+        application that can be tested and deployed on a Linux server.
+    </p>
+
+    <h3>1. Application architecture</h3>
+
+    <ul>
+        <li><strong>Flask:</strong> handles API requests and chat logic.</li>
+        <li><strong>Ollama:</strong> runs the local llama3.2:1b language model.</li>
+        <li><strong>MariaDB:</strong> stores conversations and messages.</li>
+        <li><strong>Gunicorn:</strong> serves the Flask application.</li>
+        <li><strong>Nginx:</strong> provides reverse-proxy functionality.</li>
+        <li><strong>systemd:</strong> manages Linux application services.</li>
+    </ul>
+
+    <h3>2. Database and configuration</h3>
+
+    <p>
+        The application uses a dedicated MariaDB database, chatapp,
+        with separate tables for conversations and messages. Database
+        credentials, the Flask secret key, and Ollama settings are supplied
+        through /etc/chatapp.env rather than stored in the source code.
+        Sensitive files and Python virtual environments are excluded from Git.
+    </p>
+
+    <h3>3. Testing and troubleshooting</h3>
+
+    <p>
+        Initial validation confirmed that the Flask application loads,
+        Ollama and its model are installed, and the application can connect
+        to MariaDB. During development, a PyMySQL version inconsistency
+        and an SELinux restriction affecting the virtual environment
+        executable were identified and resolved.
+    </p>
+
+    <p>
+        SELinux remains in enforcing mode. The Week 5 application is kept
+        separate from the existing Week 2 production service to avoid
+        unintended changes to the earlier project.
+    </p>
+
+    <h3>4. Outcome</h3>
+
+    <p>
+        The project establishes the foundation for a local AI chat service
+        with persistent conversation storage and environment-based
+        configuration. Troubleshooting also provided practical experience
+        with Python dependencies, Linux permissions, SELinux, systemd,
+        and service isolation.
+    </p>
+</section>
+
 <footer>
    <p>&copy;  © TVT26KMO Linux Server Project</p>
 
